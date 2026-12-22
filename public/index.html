@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>My Study Hub</title>
+  <link id="favicon" rel="icon" href="https://google.com">
+  <style>
+    body {
+      background: #0f1115;
+      color: white;
+      font-family: sans-serif;
+      text-align: center;
+      padding-top: 10%;
+      margin: 0;
+    }
+    input {
+      padding: 12px;
+      width: 320px;
+      border-radius: 6px;
+      border: 1px solid #333;
+      background: #1a1d24;
+      color: white;
+      font-size: 16px;
+    }
+    button {
+      padding: 12px 20px;
+      border-radius: 6px;
+      border: none;
+      background: #FF7A1A;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    iframe {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: none;
+      background: white;
+    }
+  </style>
+  <script src="/uv/uv.bundle.js"></script>
+  <script src="/uv/uv.config.js"></script>
+</head>
+<body>
+
+  <h1>Study Hub</h1>
+  <form id="proxy-form">
+    <input id="url-input" type="text" placeholder="Search or type a website...">
+    <button type="submit">Go</button>
+  </form>
+
+  <div style="margin-top: 20px;">
+    <button onclick="openBlank()">Open in about:blank</button>
+  </div>
+
+  <iframe id="proxy-frame"></iframe>
+
+  <script>
+    const form = document.getElementById('proxy-form');
+    const input = document.getElementById('url-input');
+    const frame = document.getElementById('proxy-frame');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await navigator.serviceWorker.register('/sw.js', { scope: __uv$config.prefix });
+      
+      let url = input.value.trim();
+      if (!url.startsWith('http://') && !url.startsWith('https://')) {
+        url = url.includes('.') ? 'https://' + url : 'https://duckduckgo.com' + encodeURIComponent(url);
+      }
+
+      frame.style.display = 'block';
+      frame.src = __uv$config.prefix + __uv$config.encodeUrl(url);
+    });
+
+    function openBlank() {
+      const win = window.open('about:blank', '_blank');
+      const iframe = win.document.createElement('iframe');
+      iframe.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;border:none;';
+      iframe.src = window.location.href;
+      win.document.body.appendChild(iframe);
+    }
+
+    const originalTitle = document.title;
+    const originalIcon = document.getElementById('favicon').href;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        document.title = 'Google Docs';
+        document.getElementById('favicon').href = 'https://gstatic.com';
+      } else {
+        document.title = originalTitle;
+        document.getElementById('favicon').href = originalIcon;
+      }
+    });
+  </script>
+</body>
+</html>
